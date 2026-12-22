@@ -77,6 +77,7 @@ dialog::backdrop{background:#0b1f1780}
 .say{display:flex;gap:8px}.say input{flex:1;min-width:0}.say button{flex:none}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tiles button{min-height:84px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;place-items:center;align-content:center;gap:8px;font-size:.86rem;font-weight:600;padding:6px 2px;line-height:1.15}.tiles button:hover{border-color:var(--brand)}.tiles svg{width:26px;height:26px;fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.pt h2{font-size:1.5rem;letter-spacing:-.01em}
+.ver{font-size:.82rem;color:var(--mute);text-align:center}nav .ver{color:#b9d3c6;padding:14px;text-align:left}#upd{position:fixed;left:0;right:0;top:0;z-index:30;background:#ffd76a;color:#3d2a00;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:600}#upd button{background:#3d2a00;color:#fff;border-radius:9px;min-height:42px;padding:0 16px;font-weight:700}
 .brandt,.dk{display:none}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.types b{display:block;font-size:1.1rem;margin-bottom:6px}.types .meter{height:8px}
 .seg.five{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
@@ -113,15 +114,19 @@ nav button:hover{background:#ffffff14}nav button[aria-current=page]{background:#
  <button class="dk" data-a="tab" data-v="parts"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Parcelas e renegociação</button>
  <button class="dk" data-a="tab" data-v="rep"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Relatórios</button>
  <button class="dk" data-a="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Configurações</button>
+ <button class="dk" data-a="logout"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button>
+ <span class="ver dk" data-ver></span>
  <button class="mb" data-a="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>Mais</button>
 </div></nav>
 <dialog id="dlg"><div class="dlg" id="dbody"></div></dialog>
+<div id="upd" role="status" hidden><span>Tem versão nova</span><button data-a="update">Atualizar agora</button></div>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <section id="login" hidden><div class="card stack"><div><h1>Contas da Casa</h1><p class="mute">Entre com o seu e-mail e a sua senha.</p></div><form id="lform" novalidate><div><label for="l-e">E-mail</label><input id="l-e" type="email" autocomplete="username" autocapitalize="none"></div><div><label for="l-p">Senha</label><input id="l-p" type="password" autocomplete="current-password"></div><p class="bad" id="lerr" role="alert" hidden></p><button class="btn main" style="min-height:52px">Entrar</button></form></div></section>
 <script src="supabase.js"></script>
 <script>
 "use strict";
+const VERSAO=4,VERSAO_DATA="22/12/2026";
 const SUPA_URL="https://wftvfiwuwxmgezvtiger.supabase.co",SUPA_KEY="sb_publishable_Y_7KgJ1wId4xPI-PwOzxbA_ux6r-p0m";
 const KEY="contasDaCasa.online1";
 const CATS=["Mercado","Comer fora","Contas da casa","Transporte","Saúde","Educação","Assinaturas","Compras","Lazer e viagem","Beleza","Pets","Renegociação","Empréstimo","Outros"];
@@ -419,7 +424,7 @@ const fD=l=>`<div><label for="a-d">${l}</label><input id="a-d" type="date" value
 const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=today()?d:today();
 function settings(){show("Configurações",`<form id="setf" novalidate><div class="lab" style="margin:0">Cartão: dias de costume</div><div class="pair"><div><label for="s-close">Fecha no dia</label><input id="s-close" inputmode="numeric" value="${db.set.close}"></div><div><label for="s-due">Vence no dia</label><input id="s-due" inputmode="numeric" value="${db.set.due}"></div></div><button class="btn">Salvar dias do cartão</button><p class="mute">Quando um mês for diferente, abra Cartão e toque em Mudar datas.</p></form>
  <div class="stack"><div class="lab" style="margin:0">Contas fixas</div><button class="btn" data-a="fixed">Escolher contas que se repetem</button></div>
- <div class="stack"><div class="lab" style="margin:0">Seus dados</div><button class="btn" data-a="export">Baixar backup</button><button class="btn" data-a="import">Trazer um backup</button><button class="btn red" data-a="zero">Começar do zero em ${mName(addM(mOf(today()),1))}</button></div><div class="stack"><div class="lab" style="margin:0">Seu acesso</div><p class="mute">${esc(email)}</p><button class="btn" data-a="pass">Trocar minha senha</button><button class="btn" data-a="logout">Sair deste aparelho</button></div>`)}
+ <div class="stack"><div class="lab" style="margin:0">Seus dados</div><button class="btn" data-a="export">Baixar backup</button><button class="btn" data-a="import">Trazer um backup</button><button class="btn red" data-a="zero">Começar do zero em ${mName(addM(mOf(today()),1))}</button></div><div class="stack"><div class="lab" style="margin:0">Seu acesso</div><p class="mute">${esc(email)}</p><button class="btn" data-a="pass">Trocar minha senha</button><button class="btn" data-a="logout">Sair deste aparelho</button></div><p class="ver">Versão ${VERSAO} · ${VERSAO_DATA}</p>`)}
 function fixedList(){const cm=mOf(today()),lim=addM(cm,-6),g={},mon=new Set(db.items.filter(i=>i.repeat==="monthly"&&!i.end).map(i=>norm(i.desc)));
  for(const i of db.items){const k=norm(i.desc);if(!i.fix||i.repeat!=="none"||isCard(i)||i.start<lim||mon.has(k))continue;(g[k]||=[]).push(i)}
  return Object.values(g).map(a=>{a.sort((x,y)=>y.start.localeCompare(x.start));return{i:a[0],c:new Set(a.map(x=>x.start)).size}})}
@@ -464,12 +469,16 @@ async function importFile(f){
 
 /* ---------- toques ---------- */
 const item=b=>db.items.find(i=>i.id===b.dataset.id);
+/* confere se há versão nova publicada */
+let lastV=0;
+async function checkVer(){if(location.protocol==="file:"||Date.now()-lastV<60000)return;lastV=Date.now();try{const t=await(await fetch(location.pathname,{cache:"no-store"})).text(),v=+(t.match(/const VERSAO=(\d+)/)||[])[1];if(v>VERSAO)$("#upd").hidden=false}catch(e){}}
 const A={
+ update(){location.reload()},
  dates(){const m=ui.m;show(`Datas da fatura de ${mName(m)}`,`<form id="dform" novalidate><p class="mute">Copie as datas do aplicativo do banco. Vale só para esta fatura; as outras seguem os dias de costume.</p><div class="pair"><div><label for="d-o">Abertura</label><input id="d-o" type="date" value="${openOf(m)}"></div><div><label for="d-c">Fechamento</label><input id="d-c" type="date" value="${closeOf(m)}"></div></div><div><label for="d-v">Vencimento</label><input id="d-v" type="date" value="${dueOf(m)}"></div><p class="bad" id="derr" role="alert" hidden></p><button class="btn main" style="min-height:52px">Salvar datas</button></form>`)},
  pass(){show("Trocar minha senha",`<form id="pform" novalidate><div><label for="p1">Senha nova (8 letras ou números, no mínimo)</label><input id="p1" type="password" autocomplete="new-password"></div><div><label for="p2">Repita a senha nova</label><input id="p2" type="password" autocomplete="new-password"></div><p class="bad" id="perr" role="alert" hidden></p><button class="btn main" style="min-height:52px">Salvar senha</button></form>`)},
- async logout(){const n=pending().length;if(n&&!confirm(`Há ${n} mudanças que ainda não foram enviadas e serão perdidas. Sair mesmo assim?`))return;if($("#dlg").open)hideDlg();owner=null;await sb.auth.signOut({scope:"local"});store.clear();gate(false)},
+ async logout(){const n=pending().length;if(n&&!confirm(`Há ${n} mudanças que ainda não foram enviadas e serão perdidas. Sair mesmo assim?`))return;if(!n&&!confirm("Sair do aplicativo? Para voltar, vai precisar do e-mail e da senha."))return;if($("#dlg").open)hideDlg();owner=null;await sb.auth.signOut({scope:"local"});store.clear();gate(false)},
  going(){goingForm()},goingb(){goingForm(true)},cv(b){const y=scrollY;ui.cv=b.dataset.v;render();scrollTo(0,y)},ck(b){const y=scrollY;ui.ck=b.dataset.v;render();scrollTo(0,y)},cf(b){const y=scrollY;ui.cf=b.dataset.v;render();scrollTo(0,y)},
- more(){show("Mais",`<div class="stack"><button class="btn" data-a="tabd" data-v="parts">Parcelas e renegociação</button><button class="btn" data-a="tabd" data-v="rep">Relatórios</button><button class="btn" data-a="settings">Configurações</button></div>`)},tabd(b){hideDlg();A.tab(b)},
+ more(){show("Mais",`<div class="stack"><button class="btn" data-a="tabd" data-v="parts">Parcelas e renegociação</button><button class="btn" data-a="tabd" data-v="rep">Relatórios</button><button class="btn" data-a="settings">Configurações</button><button class="btn red" data-a="logout">Sair</button><p class="ver">Versão ${VERSAO} · ${VERSAO_DATA}</p></div>`)},tabd(b){hideDlg();A.tab(b)},
  csv(){const c=x=>`"${String(x).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`,n=v=>r2(v).toFixed(2).replace(".",","),t=[["Data","O que foi comprado","Cartão","De quem","Valor total","Valor da parcela","Pagas","Parcelas","Falta pagar"],...allCards().map(({i,s})=>[i.date.split("-").reverse().join("/"),i.desc,i.card||"",i.who,n(i.total||i.amount),n(s?s.v:i.amount),s?s.paid:"",s?s.n:"todo mês",s?n(s.left):""])].map(l=>l.map(c).join(";")).join("\r\n"),u=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="compras-do-cartao.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},newfix(){openForm(null,null,{repeat:"monthly",method:"Vou pagar depois"})},newinc(){openForm(null,null,{kind:"in",repeat:"monthly"})},newcard(){openForm(null,null,{method:"Cartão",date:today()})},
  gset(b){G[b.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#g-dw").hidden=G.method==="Cartão";$("#g-cw").hidden=G.method!=="Cartão"},
  ready(){change("Tudo pronto",()=>{db.set.ready=true})},
@@ -510,13 +519,15 @@ async function login(){const e=$("#lerr"),b=$("#lform button");e.hidden=true;b.d
  b.disabled=false;b.textContent="Entrar";if(error){e.textContent=error.code==="invalid_credentials"||error.status===400?"E-mail ou senha não conferem.":"Não consegui entrar. Confira a internet e tente de novo.";e.hidden=false;return}$("#l-p").value="";start()}
 async function newPass(){const a=$("#p1").value,e=$("#perr"),f=t=>{e.textContent=t;e.hidden=false};if(a.length<8)return f("Use pelo menos 8 letras ou números.");if(a!==$("#p2").value)return f("As duas senhas estão diferentes.");const{error}=await sb.auth.updateUser({password:a});if(error)return f("Não deu para trocar. Use uma senha diferente da atual, ou saia, entre e tente de novo.");hideDlg();toast("Senha trocada")}
 let live=false;
-async function start(){store.load();let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+async function start(){store.load();document.querySelector("[data-ver]").textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
  if(!ses&&!owner)return gate(false);
  if(!ses&&navigator.onLine)return gate(false);
  if(ses){if(owner&&owner!==ses.user.id)store.clear();owner=ses.user.id;email=ses.user.email||""}
  if(db.set.first>ui.m)ui.m=db.set.first;gate(true);setSt("Atualizando…");render();const had=lastRev;await sync();if(!had&&db.set.first>ui.m){ui.m=db.set.first;render()}
  if(!live){live=true;sb.channel("casa").on("postgres_changes",{event:"*",schema:"public",table:"casa_itens"},()=>sync()).subscribe();
   addEventListener("online",sync);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},30000)}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(()=>{if(!document.hidden)checkVer()},120000);setTimeout(checkVer,3000);
+try{const o=localStorage.getItem(KEY+".versao");if(o!==String(VERSAO)){localStorage.setItem(KEY+".versao",VERSAO);setTimeout(()=>toast(`Aplicativo atualizado: versão ${VERSAO}`),1500)}}catch(e){}
 sb=window.__sb||supabase.createClient(SUPA_URL,SUPA_KEY);
 sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&owner)setTimeout(()=>gate(false),0)});
 start();
