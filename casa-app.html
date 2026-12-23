@@ -117,7 +117,7 @@ details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}summ
 nav{right:auto;top:0;width:248px;border:0;background:linear-gradient(160deg,#0b4632,#062a20);padding:22px 14px;overflow:auto}
 nav div{display:grid;grid-template-columns:1fr;gap:4px;max-width:none}nav button{min-height:46px;text-align:left;line-height:1.2;display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:0 14px;border-radius:9px;color:#e4efe9;font-size:.98rem}
 nav button:hover{background:#ffffff14}nav button[aria-current=page]{background:#138a57;color:#fff}nav .plus{order:-1;margin-bottom:10px}nav .plus span{background:#fff;color:var(--brand);width:100%;justify-content:center;border-radius:9px;font-size:1rem}nav .plus:hover{background:none}nav .plus{padding:0}
-.brandt{display:block;color:#fff;font-size:1.25rem;font-weight:700;line-height:1.25;padding:0 14px 18px;order:-2}.dk{display:flex!important}.kp{grid-template-columns:repeat(4,1fr)}.pig{width:108px;height:108px}.pig svg{width:88px;height:88px}.mb{display:none!important}#toast{bottom:24px;left:calc(50% + 124px)}}
+.brandt{display:block;color:#fff;font-size:1.25rem;font-weight:700;line-height:1.25;padding:0 14px 18px;order:-2}.dk:not([hidden]){display:flex!important}.kp{grid-template-columns:repeat(4,1fr)}.pig{width:108px;height:108px}.pig svg{width:88px;height:88px}.mb{display:none!important}#toast{bottom:24px;left:calc(50% + 124px)}}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr;align-items:start}.facts{grid-template-columns:repeat(4,1fr)}dialog{margin:auto;border-radius:18px}}
 .rs .facts{grid-template-columns:1fr 1fr!important}.dkk{display:none}
 @media(min-width:1000px){
@@ -199,7 +199,7 @@ main,.bar{max-width:none}main{padding:24px 32px 60px;grid-template-columns:repea
 <script src="supabase.js"></script>
 <script>
 "use strict";
-const VERSAO=13,VERSAO_DATA="23/12/2026";
+const VERSAO=14,VERSAO_DATA="23/12/2026";
 const SUPA_URL="https://wftvfiwuwxmgezvtiger.supabase.co",SUPA_KEY="sb_publishable_Y_7KgJ1wId4xPI-PwOzxbA_ux6r-p0m";
 const KEY="contasDaCasa.online1";
 const CATS=["Mercado","Comer fora","Contas da casa","Transporte","Saúde","Educação","Assinaturas","Compras","Lazer e viagem","Beleza","Pets","Renegociação","Empréstimo","Outros"];
@@ -546,7 +546,7 @@ async function peopleDlg(){show("Pessoas com acesso",'<p class="empty">Carregand
  show("Pessoas com acesso",`<div>${d.pessoas.map(p=>`<div class="row"><div class="t"><b>${esc(p.nome||"Sem nome")}${p.eu?" (você)":""}</b><span>${esc(p.email)}</span></div></div>`).join("")}${d.convites.map(e=>`<div class="row"><div class="t"><b>${esc(e)}</b><span>Convite esperando</span></div><button class="btn sm" data-a="invsend" data-v="${esc(e)}">Mandar</button><button class="btn sm red" data-a="uninvite" data-v="${esc(e)}">Tirar</button></div>`).join("")}</div><form id="invf" novalidate><div><label for="i-e">Convidar alguém da casa pelo e-mail</label><input id="i-e" type="email" autocomplete="off" autocapitalize="none"></div>${aErr}<button class="btn main">Convidar</button><p class="mute">Quem você convidar vê e muda todos os lançamentos da casa.</p></form>`)}
 async function invite(){const e=$("#i-e").value.trim();if(!mailOk(e))return aFail("Digite um e-mail válido.");const{error}=await sb.rpc("casa_convidar",{p_email:e});if(error)return aFail(/cheia/.test(error.message)?"A casa já tem 6 pessoas, contando os convites.":"Não deu certo agora. Tente de novo.");await peopleDlg();toast("Convite criado. Toque em Mandar para avisar a pessoa.")}
 async function donoLoad(){const{data,error}=await sb.rpc("dono_lista");ui.dn=error?{e:1}:data;if(ui.tab==="dono"&&!document.body.classList.contains("out"))render()}
-function donoView(){const d=ui.dn;if(!d){donoLoad();return T("Administração")+'<section class="card"><p class="empty">Carregando…</p></section>'}if(d.e)return T("Administração")+'<section class="card stack"><p>Não consegui carregar agora.</p><button class="btn" data-a="dnr">Tentar de novo</button></section>';
+function donoView(){if(!me?.dono){ui.dn=null;return home()}const d=ui.dn;if(!d){donoLoad();return T("Administração")+'<section class="card"><p class="empty">Carregando…</p></section>'}if(d.e)return T("Administração")+'<section class="card stack"><p>Não consegui carregar agora.</p><button class="btn" data-a="dnr">Tentar de novo</button></section>';
  const t=today(),D=x=>x?`${br(x)}/${x.slice(0,4)}`:"",B=(a,id,n,c="")=>`<button class="btn sm ${c}" data-a="dn" data-do="${a}" data-id="${id}">${n}</button>`,o=d.casas.filter(c=>!c.minha);
  return `${T("Administração",'<button class="btn" data-a="dnr">Atualizar</button>')}<div class="kp"><div><span>Pedidos esperando</span><b>${d.pedidos.length}</b></div><div><span>Casas em dia</span><b class="in">${o.filter(c=>c.ok).length}</b></div><div><span>Vencem em 7 dias</span><b>${o.filter(c=>c.ok&&c.vence&&diffD(t,c.vence)<=7).length}</b></div><div><span>Paradas</span><b class="bad">${o.filter(c=>!c.ok).length}</b></div></div>
  <section class="card"><h2>Pedidos de acesso</h2>${d.pedidos.map(p=>`<div class="row" style="flex-wrap:wrap"><div class="t" style="min-width:220px"><b>${esc(p.nome)}</b><span>${esc(p.email)}${p.telefone?` · ${esc(p.telefone)}`:""} · ${D(p.quando.slice(0,10))}</span></div>${B("aprovar",p.id,"Liberar 15 dias","main")}${B("recusar",p.id,"Recusar","red")}</div>`).join("")||'<p class="empty">Nenhum pedido esperando.</p>'}</section>
@@ -745,7 +745,7 @@ async function start(noInvite){store.load();document.querySelector("[data-ver]")
   return alt(me.pedido==="recusado"?"denied":"wait")}
  if(!me.casa.ok){gate(false);return alt("blocked",{v:me.casa.vence})}
  myName=me.nome||"";try{localStorage.setItem(KEY+".email",email);if(myName)localStorage.setItem(KEY+".nome",myName)}catch(e){}
- if((owner&&owner!==ses.user.id)||(casaId&&me.casa.id&&casaId!==me.casa.id))store.clear();owner=ses.user.id;casaId=me.casa.id;$("#navd").hidden=!me.dono;
+ if((owner&&owner!==ses.user.id)||(casaId&&me.casa.id&&casaId!==me.casa.id))store.clear();owner=ses.user.id;casaId=me.casa.id;$("#navd").hidden=!me.dono;if(ui.uid!==ses.user.id)Object.assign(ui,{uid:ses.user.id,tab:"home",dn:null,q:"",ck:"",m:mOf(today())});
  if(db.set.first>ui.m)ui.m=db.set.first;gate(true);setSt("Atualizando…");render();const had=lastRev;await sync();if(!had&&db.set.first>ui.m){ui.m=db.set.first;render()}
  if(!PEOPLE().includes(db.set.me))db.set.me="Casa";if(me.casa.id&&!db.set.fam&&state==="Salvo on-line")famForm(true);
  if(!live){live=true;try{const o=localStorage.getItem(KEY+".versao");if(o!==String(VERSAO)){localStorage.setItem(KEY+".versao",VERSAO);setTimeout(()=>toast(`Aplicativo atualizado: versão ${VERSAO}`),800)}}catch(e){}sb.channel("casa").on("postgres_changes",{event:"*",schema:"public",table:"casa_itens"},()=>sync()).subscribe();
